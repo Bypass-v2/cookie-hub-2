@@ -1,1 +1,231 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COOKIE HUB | Key System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080a0f;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px 25px;
+    background: #11141c;
+    border: 1px solid #303747;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 15px 50px #0008;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #858da0;
+    font-size: 11px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+}
+
+.line {
+    height: 1px;
+    background: #303747;
+    margin: 25px 0;
+}
+
+.status {
+    background: #1b202b;
+    color: #aab3c5;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+.description {
+    color: #8992a3;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    background: #354a7b;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover {
+    background: #45619c;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.keybox {
+    display: none;
+    background: #1b202b;
+    border: 1px solid #35415b;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 20px;
+}
+
+.key {
+    color: #91b6ff;
+    font-size: 17px;
+    word-break: break-all;
+    margin: 12px 0;
+}
+
+.footer {
+    margin-top: 25px;
+    color: #606a7c;
+    font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">🍪 COOKIE HUB</div>
+    <div class="subtitle">KEY REDEMPTION CENTER</div>
+
+    <div class="line"></div>
+
+    <div class="status" id="status">
+        WAITING FOR VERIFICATION
+    </div>
+
+    <h3>Welcome to COOKIE HUB</h3>
+
+    <p class="description">
+        Complete the required task to receive your
+        unique COOKIE HUB access key.
+    </p>
+
+    <button id="redeem" onclick="redeemKey()">
+        CLAIM MY KEY
+    </button>
+
+    <div class="keybox" id="keybox">
+        <p>YOUR ACCESS KEY</p>
+        <div class="key" id="key"></div>
+        <button onclick="copyKey()">COPY KEY</button>
+        <p class="description">
+            Your access lasts 24 hours after successful verification.
+        </p>
+    </div>
+
+    <div class="footer">
+        COOKIE HUB © 2026<br>
+        Secure Key Redemption
+    </div>
+
+</div>
+
+<script>
+/*
+  BACKEND SETUP REQUIRED
+
+  Replace this with your deployed secure API URL.
+  Never put private API secrets in this public page.
+*/
+const API_URL = "YOUR_BACKEND_API_URL";
+
+async function redeemKey() {
+    const status = document.getElementById("status");
+    const button = document.getElementById("redeem");
+
+    const claim = new URLSearchParams(location.search).get("claim");
+
+    if (!claim) {
+        status.textContent = "TASK CLAIM TOKEN NOT FOUND";
+        return;
+    }
+
+    if (API_URL === "YOUR_BACKEND_API_URL") {
+        status.textContent = "KEY SERVER NOT CONFIGURED YET";
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "VERIFYING YOUR TASK...";
+
+    try {
+        const response = await fetch(API_URL + "/redeem", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ claim })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.key) {
+            throw new Error(data.message || "Verification failed");
+        }
+
+        document.getElementById("key").textContent = data.key;
+        document.getElementById("keybox").style.display = "block";
+
+        status.textContent = "KEY SUCCESSFULLY GENERATED";
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function copyKey() {
+    const key = document.getElementById("key").textContent;
+
+    navigator.clipboard.writeText(key)
+        .then(() => {
+            document.getElementById("status").textContent =
+                "KEY COPIED SUCCESSFULLY";
+        })
+        .catch(() => {
+            document.getElementById("status").textContent =
+                "PLEASE COPY THE KEY MANUALLY";
+        });
+}
+</script>
+
+</body>
+</html>
+
